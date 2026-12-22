@@ -14,7 +14,8 @@ export async function generateImage(outPath, prompt, { model, width = 1280, heig
   if (!model && existsSync(CENTRAL)) {
     const args = ['--criar', '--pronto', '-o', resolve(outPath), '--tamanho', `${width}x${height}`];
     if (seed != null) args.push('--seed', String(seed));
-    const r = spawnSync(CENTRAL, args, { input: prompt, encoding: 'utf8' });
+    const r = spawnSync(CENTRAL, args, { input: prompt, encoding: 'utf8',
+      env: { ...process.env, INEMA_USO: process.env.INEMA_USO || 'pixflow' } }  /* escolha por skill: INEMA_IMAGEM_MOTOR__<SKILL> */);
     if (r.status !== 0) throw new Error((r.stderr || String(r.error || 'inema-imagem falhou')).trim().slice(-400));
     return outPath;
   }
