@@ -1,10 +1,10 @@
-// TEMPLATE pixflow-trailer — fonte única: SHOTS -> imagens (flux2-klein) + .movie.yaml + timeline.json
+// TEMPLATE pixflow-trailer — fonte única: SHOTS -> imagens (INEMA_IMAGEM_MOTOR) + .movie.yaml + timeline.json
 // Copie para o diretório do projeto, preencha a tabela SHOTS (1 objeto por shot) aplicando
 // a inteligencia-direcao.md, e rode: `node build.mjs`  (ou `--no-img` p/ só reescrever yaml/timeline).
 //
 // Schema de um shot:
 //   { id:'s01',                       // id único e ORDENADO (define a ordem na timeline)
-//     prompt:'...',                   // descrição da imagem (flux2-klein) — OU:
+//     prompt:'...',                   // descrição da imagem — OU:
 //     kind:'ember'|'black'|'white',   //   fundo sintético (cartela/preto/flash) — não gera imagem
 //     reuse:'s02',                    //   reaproveita a imagem de outro shot
 //     cam: C('push_in',{intensity:0.8, amplitude:'sutil', direction:'right', easing:'ease_in_out', breath:0.6}),
@@ -53,7 +53,7 @@ function solidColor(path, color) {
 async function ensureImages() {
   if (NOIMG) return;
   const needEmber = SHOTS.some((s) => s.kind === 'ember');
-  if (needEmber) { const e = join(ASSETS, 'ember.png'); if (!existsSync(e)) { process.stdout.write('-> ember ... '); await generateImage(e, `${EMBER}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); } }
+  if (needEmber) { const e = join(ASSETS, 'ember.png'); if (!existsSync(e)) { process.stdout.write('-> ember ... '); await generateImage(e, `${EMBER}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); } }
   if (SHOTS.some((s) => s.kind === 'black')) solidColor(join(ASSETS, 'black.png'), 'black');
   if (SHOTS.some((s) => s.kind === 'white')) solidColor(join(ASSETS, 'white.png'), 'white');
   let seed = 100;
@@ -63,7 +63,7 @@ async function ensureImages() {
     const out = join(ASSETS, `${s.id}.png`);
     if (existsSync(out)) { console.log(`-> ${s.id} (já existe)`); continue; }
     process.stdout.write(`-> ${s.id} ... `);
-    await generateImage(out, `${s.prompt}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed });
+    await generateImage(out, `${s.prompt}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed });
     console.log('ok');
   }
 }

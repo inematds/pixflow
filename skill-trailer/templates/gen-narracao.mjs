@@ -1,8 +1,9 @@
-// Narração de trailer (voz masculina grave, edge-tts pt-BR-AntonioNeural) por cima da trilha,
+// Narração de trailer (voz masculina grave) por cima da trilha,
 // com ducking (música abaixa sob a voz) e re-mux no vídeo SEM re-render.
 // Uso: node gen-narracao.mjs
 import { existsSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,8 +11,13 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const VO = join(ROOT, 'assets', 'vo');
 mkdirSync(VO, { recursive: true });
 
-const VOICE = 'pt-BR-AntonioNeural';
-const RATE = '-10%';   // mais lento = gravidade de trailer
+// Voz: vazio = INEMA_VOZ_MOTOR/MODELO do painel (Nei, 22/12/2026). Para fixar uma voz neste filme, 'motor:voz':
+// 'edge:it-IT-GiuseppeMultilingualNeural' = Giuseppe (it-IT multilíngue, masc., calor "latino" no PT — combina com épico/fábula).
+// Alternativa p/ DOCUMENTÁRIO (mais clara/nativa): 'edge:pt-BR-AntonioNeural' com rate -6% pitch -10Hz.
+// (edge-tts PT-BR só tem 1 masc. nativo, o Antonio; as multilíngues dão mais opções de timbre.)
+const VOZ = '';
+const SOM = process.env.INEMA_SOM_CMD || `${homedir()}/projetos/wifi/scripts/inema-som`;
+const RATE = '-10%';   // mais lento = gravidade de trailer (RATE e PITCH só valem no edge)
 const PITCH = '-22Hz'; // mais grave
 
 // falas posicionadas nos vãos (fora das legendas de diálogo), arco de trailer
@@ -30,8 +36,8 @@ for (const l of LINES) {
   const out = join(VO, `${l.id}.mp3`);
   if (existsSync(out)) { l.dur = probeDur(out); console.log(`-> ${l.id} (cache, ${l.dur.toFixed(1)}s)`); continue; }
   process.stdout.write(`-> ${l.id} @${l.t}s ... `);
-  const r = spawnSync('edge-tts', ['--voice', VOICE, `--rate=${RATE}`, `--pitch=${PITCH}`, '--text', l.text, '--write-media', out], { encoding: 'utf8' });
-  if (r.status !== 0) { console.error('FALHOU edge-tts:', r.stderr || r.stdout); process.exit(1); }
+  const r = spawnSync(SOM, ['voz', '-o', out, ...(VOZ ? ['--voz', VOZ] : []), `--rate=${RATE}`, `--pitch=${PITCH}`], { input: l.text, encoding: 'utf8' });
+  if (r.status !== 0) { console.error('FALHOU a voz:', r.stderr || r.stdout); process.exit(1); }
   l.dur = probeDur(out);
   console.log(`ok (${l.dur.toFixed(1)}s)`);
 }

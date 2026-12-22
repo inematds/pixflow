@@ -133,7 +133,7 @@ async function ensureImages() {
   if (NOIMG) return;
   // bg sintéticos
   const ember = join(ASSETS, 'ember.png');
-  if (!existsSync(ember)) { process.stdout.write('-> ember ... '); await generateImage(ember, `${EMBER}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); }
+  if (!existsSync(ember)) { process.stdout.write('-> ember ... '); await generateImage(ember, `${EMBER}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); }
   solidColor(join(ASSETS, 'black.png'), 'black');
   solidColor(join(ASSETS, 'white.png'), 'white');
   // shots
@@ -144,7 +144,7 @@ async function ensureImages() {
     const out = join(ASSETS, `${s.id}.png`);
     if (existsSync(out)) { console.log(`-> ${s.id} (já existe)`); continue; }
     process.stdout.write(`-> ${s.id} ... `);
-    await generateImage(out, `${s.prompt}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed });
+    await generateImage(out, `${s.prompt}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed });
     console.log('ok');
   }
 }

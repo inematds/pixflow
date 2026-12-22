@@ -102,7 +102,7 @@ function solidColor(path, color) {
 async function ensureImages() {
   if (NOIMG) return;
   const e = join(ASSETS, 'ember.png');
-  if (!existsSync(e)) { process.stdout.write('-> ember ... '); await generateImage(e, `${EMBER}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); }
+  if (!existsSync(e)) { process.stdout.write('-> ember ... '); await generateImage(e, `${EMBER}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed: 700 }); console.log('ok'); }
   solidColor(join(ASSETS, 'black.png'), 'black');
   solidColor(join(ASSETS, 'white.png'), 'white');
   let seed = 200;
@@ -112,7 +112,7 @@ async function ensureImages() {
     const out = join(ASSETS, `${s.id}.png`);
     if (existsSync(out)) { console.log(`-> ${s.id} (já existe)`); continue; }
     process.stdout.write(`-> ${s.id} ... `);
-    await generateImage(out, `${s.prompt}, ${STYLE}`, { model: 'flux2-klein', width: 1280, height: 720, steps: 4, seed });
+    await generateImage(out, `${s.prompt}, ${STYLE}`, { width: 1280, height: 720, steps: 4, seed });
     console.log('ok');
   }
 }

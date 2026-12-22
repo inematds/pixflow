@@ -14,22 +14,21 @@ description: Transforma uma DECUPAGEM (lista de shots/planos com câmera, veloci
 
 ## Pré-requisitos
 - Skill **pixflow-motion** instalada (`~/.claude/skills/pixflow-motion`) e suas deps (`npm install`, `check-deps`).
-- Servidor de imagem **flux2-klein** (`inemaimg`, `localhost:8000`) no ar.
-- **ffmpeg** + **edge-tts** (`pip install edge-tts`) para áudio/narração.
-- (Opcional) **inemavox** (`~/projetos/inemavox2/baixar_v1.py`) para baixar música/SFX royalty-free.
+- **Quem faz imagem, voz e som sai do painel** (`~/.config/inema/modelos.env`), nunca fixo aqui: imagem = `INEMA_IMAGEM_MOTOR`/`_RESERVA` (`inema-imagem`); voz = `INEMA_VOZ_MOTOR`/`_MODELO`/`_RESERVA` e música/SFX = `INEMA_SOM_MOTOR` (`~/projetos/wifi/scripts/inema-som`). Vídeo por IA não entra; se entrar, `INEMA_VIDEO_*`. Falhou sem reserva → parar e avisar.
+- **ffmpeg**; **edge-tts** (`pip install edge-tts`) só se a voz escolhida for do edge.
 
 ## Fluxo (o que fazer)
 1. **Leia a decupagem.** Identifique por shot: plano (wide/médio/close/extreme), câmera (dolly/tilt/pan/tracking/crane/handheld/push…), velocidade (lenta/média/rápida), mood, transição, legendas/cartelas.
 2. **Aplique a inteligência de direção** → veja [`inteligencia-direcao.md`](inteligencia-direcao.md). É o coração: como combinar **movimento + intensidade + close + duração + look + transição** a partir da descrição.
-3. **Escreva o `build.mjs`** a partir de [`templates/build.template.mjs`](templates/build.template.mjs): preencha a tabela `SHOTS` (1 objeto por shot). O build é **fonte única** → gera as imagens (flux2-klein), escreve o `.movie.yaml` e o `timeline.json` (com os marcos de áudio).
+3. **Escreva o `build.mjs`** a partir de [`templates/build.template.mjs`](templates/build.template.mjs): preencha a tabela `SHOTS` (1 objeto por shot). O build é **fonte única** → gera as imagens (motor do painel), escreve o `.movie.yaml` e o `timeline.json` (com os marcos de áudio).
    - Cartelas/preto/branco: `kind: 'ember'|'black'|'white'` (não geram imagem).
    - Repetições do roteiro: `reuse: '<id>'`.
    - **Sempre** dê `tout` (transition_out) a TODA cena (inclusive a última) — senão o build quebra.
 4. **Rode** `node build.mjs` (gera imagens + yaml + timeline).
-5. **Áudio** com [`templates/gen-audio.mjs`](templates/gen-audio.mjs): baixa (via inemavox) ou aponta música + braam + whoosh em `assets/audio/{music,braam,whoosh}/video.mp3`; o script crava o braam nos marcos (clímax, cartela, flash) e whoosh nas viradas, mixa e normaliza → `trilha.wav`.
+5. **Áudio** com [`templates/gen-audio.mjs`](templates/gen-audio.mjs): baixa (`inema-som baixar "<busca>" --outdir assets/audio/<music|braam|whoosh>`) ou aponta música + braam + whoosh em `assets/audio/{music,braam,whoosh}/video.mp3`; o script crava o braam nos marcos (clímax, cartela, flash) e whoosh nas viradas, mixa e normaliza → `trilha.wav`.
    - **Pegadinha de SFX:** clipe de braam/whoosh é riser→impacto (pico no meio). Meça o pico (`volumedetect` em janelas de 1s) e alinhe `adelay = marco − tempo_do_pico`.
 6. **Renderize:** `node <skill>/cli/pixflow-motion.mjs render trailer.movie.yaml saida.mp4`. (≈ nº_frames; trailer de 2 min ≈ ~3900 frames ≈ 30–40 min.)
-7. **Narração (opcional)** com [`templates/gen-narracao.mjs`](templates/gen-narracao.mjs): escreve falas curtas de trailer nos **vãos** (fora das legendas de diálogo), gera com **edge-tts `pt-BR-AntonioNeural`** (rate −10%, pitch −22Hz = grave), faz **ducking** (música cai ~10 dB sob a voz) e **re-muxa no MP4 sem re-render**.
+7. **Narração (opcional)** com [`templates/gen-narracao.mjs`](templates/gen-narracao.mjs): escreve falas curtas de trailer nos **vãos** (fora das legendas de diálogo), gera com a **voz do painel** (`INEMA_VOZ_*`; para fixar outra, `VOZ = 'edge:pt-BR-AntonioNeural'`), faz **ducking** (música cai ~10 dB sob a voz) e **re-muxa no MP4 sem re-render**.
 
 ## Princípio de eficiência
 - **Imagem e render são caros; áudio é barato.** Faça o vídeo (música) primeiro; narração/ajustes de áudio entram por **re-mux sem re-render**.
